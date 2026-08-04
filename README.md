@@ -4,46 +4,65 @@
 
 ## Description
 
-A-Maze-ing is a Python-based maze generator that creates valid random mazes from a configuration file. The application can generate both perfect and non-perfect mazes, save them using a hexadecimal wall representation, display them visually, and calculate the shortest path between the entrance and exit.
+A-Maze-ing is a Python maze generator and visualizer. The program reads a configuration file, builds a valid maze, writes it in a hexadecimal wall format, calculates the shortest path, and renders the result in the terminal.
 
-### Features
+## Project structure
 
-* Random maze generation
-* Reproducible generation using a seed
-* Perfect maze support
-* Shortest path calculation
-* Maze export to file
-* Terminal visualization
-* Reusable maze generation module
+* `a_maze_ing.py` — main entry point for configuration-driven maze generation.
+* `mazegen.py` — reusable maze generation module with `MazeGenerator` and `MazeData`.
+* `config.txt` — example configuration file for the project.
+* `requirements.txt` — Python dependencies for linting and type checking.
+* `.gitignore` — ignored Python artifacts.
+* `maze_analyzer.py` — analyzer script provided by the subject for validating outputs.
 
-## Instructions
+## Features
 
-### Requirements
+* Random maze generation with reproducible seed support.
+* Perfect maze generation (`PERFECT=True`).
+* Playable non-perfect maze mode with loops and 42 pattern support.
+* Coherent wall encoding and shortest-path footer export.
+* Terminal visualization with path display.
+* Reusable generator module for future packaging.
+
+## Requirements
 
 * Python 3.10+
-* flake8
-* mypy
+* `flake8`
+* `mypy`
 
-### Installation
+## Installation
 
 ```bash
 make install
 ```
 
-### Run
+## Run
 
 ```bash
 make run
 ```
 
+To debug the generator:
 
-### Lint
+```bash
+make debug
+```
+
+## Lint
 
 ```bash
 make lint
 ```
 
-## Configuration File Format
+For stricter checks:
+
+```bash
+make lint-strict
+```
+
+## Configuration file format
+
+Each configuration line is `KEY=VALUE`. `#` starts a comment.
 
 Example:
 
@@ -53,61 +72,35 @@ HEIGHT=15
 ENTRY=0,0
 EXIT=19,14
 OUTPUT_FILE=maze.txt
-PERFECT=True
+PERFECT=False
 SEED=42
 ```
 
-### Configuration Keys
+### Supported keys
 
-| Key         | Description             |
-| ----------- | ----------------------- |
-| WIDTH       | Maze width              |
-| HEIGHT      | Maze height             |
-| ENTRY       | Entry coordinates       |
-| EXIT        | Exit coordinates        |
-| OUTPUT_FILE | Output filename         |
-| PERFECT     | Generate a perfect maze |
-| SEED        | Random seed             |
+| Key         | Description                          |
+| ----------- | ------------------------------------ |
+| `WIDTH`     | Maze width in cells                  |
+| `HEIGHT`    | Maze height in cells                 |
+| `ENTRY`     | Entry coordinates as `x,y`           |
+| `EXIT`      | Exit coordinates as `x,y`            |
+| `OUTPUT_FILE` | Output filename for the maze file  |
+| `PERFECT`   | `True` for a perfect maze, else `False` |
+| `SEED`      | Optional random seed for reproducibility |
 
-## Maze Generation Algorithm
+## Maze generation
 
-This project uses the Recursive Backtracker algorithm.
+The generator uses a recursive backtracker to carve a perfect maze and then optionally adds loops for non-perfect mode. The maze is stored as a grid of wall bits, where each cell writes a single hexadecimal digit.
 
-### Why this algorithm?
+### Why recursive backtracker?
 
-* Simple implementation
-* Fast execution
-* Produces high-quality mazes
-* Naturally generates perfect mazes
-* Easy to adapt for additional features
+* Produces a fully connected perfect maze.
+* Simple and deterministic with a seed.
+* Easy to extend for additional features.
 
-## Reusable Module
+## Output format
 
-The maze generation logic is encapsulated inside the `MazeGenerator` class.
-
-Example:
-
-```python
-from maze_generator import MazeGenerator
-
-maze = MazeGenerator(
-    width=20,
-    height=15,
-    seed=42,
-    perfect=True
-)
-
-maze.generate()
-
-grid = maze.grid
-path = maze.shortest_path()
-```
-
-The module can later be packaged as a reusable Python package (`mazegen`).
-
-## Output Format
-
-Each cell is represented by a hexadecimal digit:
+Each cell is encoded as a single hex digit. A set bit means a closed wall:
 
 | Bit | Direction |
 | --- | --------- |
@@ -116,66 +109,59 @@ Each cell is represented by a hexadecimal digit:
 | 2   | South     |
 | 3   | West      |
 
-Example:
+After the grid, the output file includes a blank line and three footer lines:
+
+1. Entry coordinates as `x,y`
+2. Exit coordinates as `x,y`
+3. Shortest path as a sequence of `N`, `E`, `S`, `W`
+
+Example output:
 
 ```text
 FA13
 8C25
-```
 
-After the maze data:
-
-```text
 0,0
 19,14
 EESSSEENNWW
 ```
 
-## Resources
+## Reusable module
 
-### References
+The reusable logic is defined in `mazegen.py`.
 
-* https://mypy.readthedocs.io
-* https://flake8.pycqa.org
-* https://en.wikipedia.org/wiki/Maze_generation_algorithm
+Example usage:
 
-### AI Usage
+```python
+from mazegen import MazeGenerator
 
-AI tools were used for:
+maze = MazeGenerator(
+    width=20,
+    height=15,
+    entry=(0, 0),
+    exit=(14, 19),
+    perfect=False,
+    seed=42,
+)
 
-* Algorithm research
+maze_data = maze.generate()
+print(maze_data.hex_lines())
+print(maze_data.footer_lines())
+```
 
-All generated content was reviewed and understood before integration.
+## Notes
 
-## Team & Project Management
+* The project follows the provided subject structure and supports both perfect and Pac-Man-style boards.
+* `maze_analyzer.py` is available to validate maze output files and check wall coherence.
+* AI was used for implementation assistance, prompt design, and validation support.
 
-### Team Members                   """example"""
-| Member  | Role                                |
-| ------- | ----------------------------------- |
-| musipit | README, testing, etc.               |
+## Tools used
 
-### Planning
+* `flake8`
+* `mypy`
 
-1. Configuration parser
-2. Maze generation
-3. Pathfinding
-4. Export format
-5. Visualization
-6. Packaging
+## Team
 
-### What Worked Well
-
-* Modular architecture
-* Reusable generator class
-* Type-safe implementation
-
-### Improvements
-
-* Additional generation algorithms
-* Animated visualization
-* Graphical interface
-
-### Tools Used
-
-* flake8
-* mypy
+| Member  | Role                         |
+| ------- | ---------------------------- |
+| musipit | implementation, testing, README |
